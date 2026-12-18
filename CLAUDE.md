@@ -17,7 +17,7 @@ Devices, serials and device rules: `C:\Users\erikm\.claude\devices.md`.
 - **Full check:** `npm test`, then open the app in a phone-sized preview with
   `js/config.js` blanked (demo mode) and check the map, Bingo layer and back button.
 - **Unit test style:** Node's built-in runner (`node:test` + `node:assert/strict`),
-  files in `tests/*.test.js`. `tests/load.js` loads `js/geo.js` and `js/badges.js`
+  files in `tests/*.test.js`. `tests/load.js` loads `js/geo.js` and `js/badges.js`; `tests/store.test.js` loads `js/store.js` with a fake backend
   into Node. Shop data comes from `tests/fixtures/shops.json` (public business
   info saved from the sheet). No live network, no real visits or emails.
 - **Emulator:** none needed; the TWA needs Chrome with the asset link, so test it on the phone.

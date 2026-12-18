@@ -65,12 +65,15 @@
     return body;
   }
 
-  let syncing = false, status = DEMO ? 'demo' : 'idle';
+  let syncing = false, again = false, status = DEMO ? 'demo' : 'idle';
   const setStatus = s => { status = s; emit('status'); };
   async function sync() {
-    if (DEMO || syncing) return;
+    if (DEMO) return;
+    // A change made while a sync is running waits for it, then gets its own pass.
+    if (syncing) { again = true; return; }
     if (!tokenValid()) { setStatus(queue.length ? 'waiting' : 'signin'); quietRenew(); return; }
-    syncing = true; setStatus('syncing');
+    syncing = true; again = false; setStatus('syncing');
+    let ok = false;
     try {
       while (queue.length) {
         await call(queue[0].action, queue[0].payload);
@@ -78,11 +81,16 @@
       }
       const fresh = await call('data');
       data = Object.assign(blank(), fresh, { loadedAt: Date.now(), owner: token.email });
-      // Re-apply anything still queued (none here, but keeps local view right).
-      persist(); setStatus('saved'); emit('data');
+      // Changes made while the sheet was loading aren't in it yet: keep them on screen.
+      queue.forEach(q => apply(q.action, q.payload));
+      persist(); setStatus(queue.length ? 'syncing' : 'saved'); emit('data');
+      ok = true;
     } catch (e) {
       setStatus(e.auth ? 'signin' : 'offline');
-    } finally { syncing = false; }
+    } finally {
+      syncing = false;
+      if (ok && (again || queue.length)) sync();
+    }
   }
   window.addEventListener('online', () => sync());
 
